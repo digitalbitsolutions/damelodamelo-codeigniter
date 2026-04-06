@@ -1,0 +1,26 @@
+# CodeIgniter 4 gitignore
+# -----------------------
+
+.phpunit.result.cache
+*.db
+*.log
+
+# Composer
+vendor/
+composer.lock
+
+# Environment Files
+.env
+env
+
+# Tests
+tests/_support/_generated
+tests/_output/
+
+# User-specific
+.idea/
+.vscode/
+
+# Project-specific
+public/uploads/
+writable/
