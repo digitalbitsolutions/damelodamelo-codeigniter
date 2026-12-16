@@ -1,4 +1,8 @@
-# CodeIgniter 4 Framework
+# Dámelo Dámelo
+
+Aplicación inmobiliaria desarrollada con CodeIgniter 4. La documentación de operación local y de la futura migración de servidor está en [docs/server-migration.md](docs/server-migration.md).
+
+## CodeIgniter 4 Framework
 
 ## What is CodeIgniter?
 
