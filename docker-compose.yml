@@ -1,0 +1,49 @@
+name: damelodamelo
+
+services:
+  app:
+    image: web-app
+    ports:
+      - "8082:80"
+    environment:
+      APACHE_DOCUMENT_ROOT: /var/www/html
+      MYSQL_HOST: db
+      MYSQL_DATABASE: damelodamelo_damelo
+      MYSQL_USER: damelodamelo
+      MYSQL_PASSWORD: damelodamelo_local
+      MYSQL_PORT: 3306
+      SEED_ON_START: 0
+      app.baseURL: http://localhost:8082/
+      database.default.hostname: db
+      database.default.database: damelodamelo_damelo
+      database.default.username: damelodamelo
+      database.default.password: damelodamelo_local
+      database.default.port: 3306
+    volumes:
+      - .:/var/www/html
+      - ./docker/apache/000-default.conf:/etc/apache2/sites-enabled/000-default.conf:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_DATABASE: damelodamelo_damelo
+      MYSQL_USER: damelodamelo
+      MYSQL_PASSWORD: damelodamelo_local
+      MYSQL_ROOT_PASSWORD: root_local_only
+    volumes:
+      - damelodamelo_db_data:/var/lib/mysql
+      - ./damelodamelo_damelo.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_local_only"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  damelodamelo_db_data:

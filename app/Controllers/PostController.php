@@ -169,6 +169,23 @@ class PostController extends BaseController{
         $this->garagePriceCategoryModel = new GaragePriceCategoryModel();
         $this->auth = new Auth();
     }
+
+    /**
+     * Converts an optional garage measurement to the format expected by MySQL.
+     */
+    private function normalizeGarageMeasurement(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        $value = str_replace(',', '.', $value);
+
+        return is_numeric($value) && (float) $value >= 0 ? $value : null;
+    }
+
     public function index(){
         if (!$this->auth->isLoggedIn()){return redirect()->to('/login')->with('error', 'Debes iniciar sesión para acceder a esta página.');}
         $userModel = new UserModel();
@@ -450,8 +467,8 @@ class PostController extends BaseController{
         !empty($garage_price) ? $data_for_db['garage_price'] = $garage_price : null;
         !empty($garage_price_category_id) ? $data_for_db['garage_price_category_id'] = $garage_price_category_id : null;
         !empty($location_premises_id) ? $data_for_db['location_premises_id'] = $location_premises_id : null;
-        !empty($m_long) ? $data_for_db['m_long'] = str_replace(".","",$m_long) : null;
-        !empty($m_wide) ? $data_for_db['m_wide'] = str_replace(".","",$m_wide) : null;
+        $data_for_db['m_long'] = $this->normalizeGarageMeasurement($m_long);
+        $data_for_db['m_wide'] = $this->normalizeGarageMeasurement($m_wide);
         !empty($heating_fuel_id) ? $data_for_db['heating_fuel_id'] = $heating_fuel_id : null;
         !empty($land_size) ? $data_for_db['land_size'] = str_replace(".","",$land_size) : null;
         !empty($nearest_municipality_distance_id) ? $data_for_db['nearest_municipality_distance_id'] = $nearest_municipality_distance_id : null;
@@ -1131,8 +1148,8 @@ class PostController extends BaseController{
         !empty($garage_price) ? $data_for_db['garage_price'] = $garage_price : null;
         $data_for_db['garage_price_category_id'] = $garage_price_category_id;
         !empty($location_premises_id) ? $data_for_db['location_premises_id'] = $location_premises_id : null;
-        !empty($m_long) ? $data_for_db['m_long'] = str_replace(".","",$m_long) : null;
-        !empty($m_wide) ? $data_for_db['m_wide'] = str_replace(".","",$m_wide) : null;
+        $data_for_db['m_long'] = $this->normalizeGarageMeasurement($m_long);
+        $data_for_db['m_wide'] = $this->normalizeGarageMeasurement($m_wide);
         !empty($heating_fuel_id) ? $data_for_db['heating_fuel_id'] = $heating_fuel_id : null;
         !empty($land_size) ? $data_for_db['land_size'] = str_replace(".","",$land_size) : null;
         !empty($nearest_municipality_distance_id) ? $data_for_db['nearest_municipality_distance_id'] = $nearest_municipality_distance_id : null;
